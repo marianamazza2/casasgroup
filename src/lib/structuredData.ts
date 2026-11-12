@@ -79,6 +79,12 @@ export function organizationSchema(): Record<string, unknown> {
         '@type': 'OpeningHoursSpecification',
         dayOfWeek: 'Saturday',
         opens: '10:00',
+        closes: '14:00',
+      },
+      {
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: 'Saturday',
+        opens: '17:00',
         closes: '20:00',
       },
     ],

@@ -78,7 +78,7 @@ const contactCards: ContactCard[] = [
   {
     label: 'Horario',
     value: 'Lun - Vie: 09:30 - 20:30 hs.',
-    detail: 'Sáb: 10:00 - 20:00 hs.',
+    detail: 'Sáb: 10:00 - 14:00 y 17:00 - 20:00 hs.',
     icon: 'clock',
   },
 ]
@@ -367,7 +367,7 @@ function ContactPage() {
               </span>
             </a>
           </address>
-          <p>Lun - Vie: 09:30 - 20:30 hs.<br />Sáb: 10:00 - 20:00 hs.</p>
+          <p>Lun - Vie: 09:30 - 20:30 hs.<br />Sáb: 10:00 - 14:00 y 17:00 - 20:00 hs.</p>
         </div>
         <div className="map-panel" aria-label="Mapa de la oficina">
           <Map
