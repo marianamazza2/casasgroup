@@ -58,6 +58,13 @@ loadEnvFile('.env')
 // eso normalizamos acá, no en el loader.
 const env = (key) => process.env[key]?.trim() || undefined
 
+// ¿Corremos dentro del build de la plataforma de hosting, o en la máquina de alguien?
+// Vercel expone VERCEL=1; Cloudflare Pages expone CI=true y CF_PAGES=1. En local no
+// existe ninguna, y entonces los blindajes de más abajo se relajan para poder trabajar
+// sin credenciales. En CI, en cambio, un dato que falta significa publicar una web rota:
+// ahí preferimos abortar y que la plataforma descarte el deploy.
+const IS_CI = Boolean(process.env.CI || process.env.VERCEL || process.env.CF_PAGES)
+
 const SHEET_CSV_URL = env('SHEET_CSV_URL')
 const CLOUD_NAME = env('VITE_CLOUDINARY_CLOUD_NAME')
 const CLOUDINARY_API_KEY = env('CLOUDINARY_API_KEY')
@@ -389,7 +396,19 @@ async function main() {
   console.log('▶ buildData: generando datos de inmuebles…')
 
   if (!SHEET_CSV_URL) {
-    console.warn('  ⚠️  Falta SHEET_CSV_URL — genero generatedProperties.ts vacío.')
+    // ── Blindaje 0: evitar el "build vacío por variable olvidada" ────────────
+    // En local, seguir sin inmuebles es útil (permite `npm run build` sin claves).
+    // En CI es el peor escenario posible: el deploy sale en verde y publica la web
+    // sin una sola propiedad. Pasa cuando se mueve el proyecto a otra cuenta de
+    // hosting y se olvida una variable al copiarlas.
+    if (IS_CI) {
+      throw new Error(
+        'Falta SHEET_CSV_URL en el entorno de build. Aborto para no publicar una web ' +
+        'sin inmuebles: revisá las variables de entorno del proyecto en la plataforma. ' +
+        'Se conserva en vivo la última versión buena.'
+      )
+    }
+    console.warn('  ⚠️  Falta SHEET_CSV_URL — genero generatedProperties.ts vacío (build local).')
     writeOutput([])
     console.log('✔ generatedProperties.ts escrito (0 inmuebles).')
     return
@@ -443,6 +462,24 @@ async function main() {
   const properties = []
   for (const row of published) {
     properties.push(await toProperty(row, usedIds))
+  }
+
+  // ── Blindaje 3: evitar el "build sin fotos" ────────────────────────────────
+  // Si las credenciales de Cloudinary faltan o están mal copiadas, `listPhotos()`
+  // devuelve [] para todas las carpetas y la web se publica con las fichas sin una
+  // sola imagen. El build no falla solo, así que lo comprobamos acá: inmuebles
+  // publicados pero ninguno con foto es, en la práctica, un error de configuración.
+  const conFoto = properties.filter((p) => p.image).length
+  if (IS_CI && conFoto === 0) {
+    throw new Error(
+      `${properties.length} inmueble(s) publicados pero ninguno con foto. ` +
+      'Casi seguro faltan o están mal VITE_CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY ' +
+      'o CLOUDINARY_API_SECRET en las variables de entorno. Aborto para no publicar la ' +
+      'web sin imágenes; se conserva en vivo la última versión buena.'
+    )
+  }
+  if (conFoto < properties.length) {
+    console.warn(`  ⚠️  ${properties.length - conFoto} inmueble(s) sin foto de portada.`)
   }
 
   writeOutput(properties)

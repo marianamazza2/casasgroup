@@ -14,3 +14,6 @@ docs/
 # Logs y temporales
 *.log
 .DS_Store
+.vercel
+.env*
+!.env.example

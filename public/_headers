@@ -1,0 +1,15 @@
+# Cabeceras HTTP — equivalente de la clave `headers` de vercel.json.
+# Cloudflare Pages lee este archivo desde la raíz del build (Vite copia public/ a dist/).
+# Formato: un patrón de URL en una línea y debajo, indentadas, las cabeceras.
+#
+# El patrón con host absoluto solo matchea ese dominio: groupcasas.com NO entra acá.
+# `:project` es un placeholder que matchea la etiqueta del proyecto, así que esta regla
+# vale sea cual sea el nombre que termine teniendo en Cloudflare. Si al verificar con
+# `curl -I` no se aplica, cambialo por el nombre literal (p. ej. casasgroup.pages.dev).
+#
+# Para qué: que el dominio de Cloudflare no se indexe en Google y no compita con
+# groupcasas.com por el mismo contenido (contenido duplicado).
+# Nota: los deploys de preview ya llevan `X-Robots-Tag: noindex` puesto por Cloudflare;
+# esta regla es para el dominio *.pages.dev de producción, que no lo lleva.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
