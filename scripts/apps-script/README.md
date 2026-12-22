@@ -44,5 +44,5 @@ El rango vive en `COORD_AMBITO` y debe coincidir con `AMBITO` en `scripts/buildD
 4. Elegí la función `instalar` en el editor y tocá ▶ una vez (autorizá los permisos).
 
 Pasos detallados (variables de entorno y prueba end-to-end): ver `GUIA_PROBAR_FLOW.md`,
-Parte E. Para la migración a Cloudflare Pages, incluido el período en que conviene
-disparar los dos hooks a la vez: ver `MIGRACION_CLOUDFLARE.md`, Fase 5.
+Parte E. Para la migración a Cloudflare Pages (solo cambia la URL del hook): ver
+`MIGRACION_CLOUDFLARE.md`, Fase 3, paso 3.5.
